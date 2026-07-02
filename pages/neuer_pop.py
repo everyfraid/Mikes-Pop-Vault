@@ -6,10 +6,10 @@ from database import add_pop
 
 class NeuerPopFenster(ctk.CTkToplevel):
 
-    def __init__(self, master):
+    def __init__(self, master, callback=None):
 
         super().__init__(master)
-
+        self.callback = callback
         self.title("Neuen Funko Pop hinzufügen")
         self.geometry("450x420")
         self.resizable(False, False)
@@ -67,5 +67,8 @@ class NeuerPopFenster(ctk.CTkToplevel):
             "Gespeichert",
             f"{self.name.get()} wurde gespeichert."
         )
+
+        if self.callback:
+         self.callback()
 
         self.destroy()

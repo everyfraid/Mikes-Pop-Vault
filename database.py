@@ -50,7 +50,7 @@ def get_all_pops():
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT funko_nummer, name, sticker
+        SELECT id, funko_nummer, name, sticker
         FROM pops
         ORDER BY id DESC
     """)
@@ -60,3 +60,57 @@ def get_all_pops():
     conn.close()
 
     return daten
+def delete_pop(pop_id):
+
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        DELETE FROM pops
+        WHERE id = ?
+    """, (pop_id,))
+
+    conn.commit()
+    conn.close()
+
+
+def get_pop_by_id(pop_id):
+
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id, funko_nummer, name, serie, sticker
+        FROM pops
+        WHERE id = ?
+    """, (pop_id,))
+
+    pop = cursor.fetchone()
+
+    conn.close()
+
+    return pop
+
+
+def update_pop(pop_id, funko_nummer, name, serie):
+
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE pops
+        SET funko_nummer = ?,
+            name = ?,
+            serie = ?
+        WHERE id = ?
+    """, (
+        funko_nummer,
+        name,
+        serie,
+        pop_id
+    ))
+
+    conn.commit()
+    conn.close()
+
+   
