@@ -1,9 +1,15 @@
 import os
 import customtkinter as ctk
 from tkinter import messagebox
+from PIL import Image
 
 from theme import *
-from database import delete_pop, is_favorit, set_favorit
+from database import (
+    delete_pop,
+    is_favorit,
+    set_favorit,
+    get_bild
+)
 from pages.neuer_pop import NeuerPopFenster
 
 
@@ -14,7 +20,7 @@ class PopCard(ctk.CTkFrame):
         super().__init__(
             master,
             width=220,
-            height=360,
+            height=390,
             fg_color=CARD,
             corner_radius=15
         )
@@ -43,15 +49,46 @@ class PopCard(ctk.CTkFrame):
             height=140,
             corner_radius=10
         )
-
         self.bild_frame.pack(pady=(0, 10))
         self.bild_frame.pack_propagate(False)
 
-        bild_label = ctk.CTkLabel(
-            self.bild_frame,
-            text="🖼️\nKein Bild",
-            font=("Arial", 16)
-        )
+        dateiname = get_bild(self.pop_id)
+
+        if dateiname:
+
+            pfad = os.path.join("images", dateiname)
+
+            if os.path.exists(pfad):
+
+                bild = ctk.CTkImage(
+                    light_image=Image.open(pfad),
+                    dark_image=Image.open(pfad),
+                    size=(130, 130)
+                )
+
+                bild_label = ctk.CTkLabel(
+                    self.bild_frame,
+                    image=bild,
+                    text=""
+                )
+
+                bild_label.image = bild
+
+            else:
+
+                bild_label = ctk.CTkLabel(
+                    self.bild_frame,
+                    text="🖼️\nKein Bild",
+                    font=("Arial", 16)
+                )
+
+        else:
+
+            bild_label = ctk.CTkLabel(
+                self.bild_frame,
+                text="🖼️\nKein Bild",
+                font=("Arial", 16)
+            )
 
         bild_label.pack(expand=True)
 
@@ -77,17 +114,17 @@ class PopCard(ctk.CTkFrame):
             text=sticker if sticker else "Standard",
             text_color=YELLOW
         )
-
         sticker_label.pack(pady=(5, 15))
 
+        # Bearbeiten
         bearbeiten = ctk.CTkButton(
             self,
             text="✏️ Bearbeiten",
             command=self.bearbeiten
         )
-
         bearbeiten.pack(fill="x", padx=15, pady=(0, 8))
 
+        # Löschen
         loeschen = ctk.CTkButton(
             self,
             text="🗑️ Löschen",
@@ -95,7 +132,6 @@ class PopCard(ctk.CTkFrame):
             hover_color="#8b1a1a",
             command=self.loeschen
         )
-
         loeschen.pack(fill="x", padx=15)
 
     def favorit_umschalten(self):
@@ -110,7 +146,12 @@ class PopCard(ctk.CTkFrame):
             set_favorit(self.pop_id, 0)
 
     def bearbeiten(self):
-        NeuerPopFenster(self)
+
+        NeuerPopFenster(
+            self.master.master,
+            callback=self.master.master.lade_pops,
+            pop_id=self.pop_id
+        )
 
     def loeschen(self):
 
@@ -121,4 +162,5 @@ class PopCard(ctk.CTkFrame):
             return
 
         delete_pop(self.pop_id)
-        self.destroy()
+
+        self.master.master.lade_pops()

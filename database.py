@@ -215,3 +215,23 @@ def update_database():
 
     conn.commit()
     conn.close()
+
+def get_bild(pop_id):
+
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT bild
+        FROM pops
+        WHERE id = ?
+    """, (pop_id,))
+
+    daten = cursor.fetchone()
+
+    conn.close()
+
+    if daten:
+        return daten[0]
+
+    return None
