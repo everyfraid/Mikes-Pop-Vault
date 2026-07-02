@@ -112,5 +112,38 @@ def update_pop(pop_id, funko_nummer, name, serie):
 
     conn.commit()
     conn.close()
+def set_favorit(pop_id, favorit):
 
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE pops
+        SET favorit = ?
+        WHERE id = ?
+    """, (favorit, pop_id))
+
+    conn.commit()
+    conn.close()
+
+
+def is_favorit(pop_id):
+
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT favorit
+        FROM pops
+        WHERE id = ?
+    """, (pop_id,))
+
+    daten = cursor.fetchone()
+
+    conn.close()
+
+    if daten:
+        return daten[0]
+
+    return 0
    

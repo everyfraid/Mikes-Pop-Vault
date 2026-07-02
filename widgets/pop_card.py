@@ -2,7 +2,7 @@ import customtkinter as ctk
 from tkinter import messagebox
 
 from theme import *
-from database import delete_pop
+from database import delete_pop, is_favorit, set_favorit
 from pages.neuer_pop import NeuerPopFenster
 
 
@@ -13,7 +13,7 @@ class PopCard(ctk.CTkFrame):
         super().__init__(
             master,
             width=220,
-            height=330,
+            height=340,
             fg_color=CARD,
             corner_radius=15
         )
@@ -22,13 +22,30 @@ class PopCard(ctk.CTkFrame):
 
         self.pack_propagate(False)
 
+        # Favoritenstatus laden
+        self.favorit = bool(is_favorit(pop_id))
+
+        # Stern
+        self.stern = ctk.CTkButton(
+            self,
+            text="⭐" if self.favorit else "☆",
+            width=35,
+            height=35,
+            fg_color="transparent",
+            hover_color="#333333",
+            command=self.favorit_umschalten
+        )
+        self.stern.pack(anchor="ne", padx=10, pady=10)
+
+        # Symbol
         bild = ctk.CTkLabel(
             self,
             text="📦",
             font=("Arial", 70)
         )
-        bild.pack(pady=(20, 10))
+        bild.pack(pady=(0, 10))
 
+        # Name
         titel = ctk.CTkLabel(
             self,
             text=name,
@@ -36,6 +53,7 @@ class PopCard(ctk.CTkFrame):
         )
         titel.pack()
 
+        # Nummer
         nummer_label = ctk.CTkLabel(
             self,
             text=f"#{nummer}",
@@ -43,6 +61,7 @@ class PopCard(ctk.CTkFrame):
         )
         nummer_label.pack()
 
+        # Sticker
         sticker_label = ctk.CTkLabel(
             self,
             text=sticker if sticker else "Standard",
@@ -50,6 +69,7 @@ class PopCard(ctk.CTkFrame):
         )
         sticker_label.pack(pady=(5, 15))
 
+        # Bearbeiten
         bearbeiten = ctk.CTkButton(
             self,
             text="✏️ Bearbeiten",
@@ -57,6 +77,7 @@ class PopCard(ctk.CTkFrame):
         )
         bearbeiten.pack(fill="x", padx=15, pady=(0, 8))
 
+        # Löschen
         loeschen = ctk.CTkButton(
             self,
             text="🗑️ Löschen",
@@ -65,6 +86,17 @@ class PopCard(ctk.CTkFrame):
             command=self.loeschen
         )
         loeschen.pack(fill="x", padx=15)
+
+    def favorit_umschalten(self):
+
+        self.favorit = not self.favorit
+
+        if self.favorit:
+            self.stern.configure(text="⭐")
+            set_favorit(self.pop_id, 1)
+        else:
+            self.stern.configure(text="☆")
+            set_favorit(self.pop_id, 0)
 
     def bearbeiten(self):
         NeuerPopFenster(self)
