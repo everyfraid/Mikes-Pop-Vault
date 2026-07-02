@@ -43,3 +43,20 @@ def add_pop(funko_nummer, name, serie):
 
     conn.commit()
     conn.close()
+    
+def get_all_pops():
+
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT funko_nummer, name, sticker
+        FROM pops
+        ORDER BY id DESC
+    """)
+
+    daten = cursor.fetchall()
+
+    conn.close()
+
+    return daten
