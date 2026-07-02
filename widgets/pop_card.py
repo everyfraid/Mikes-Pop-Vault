@@ -1,3 +1,4 @@
+import os
 import customtkinter as ctk
 from tkinter import messagebox
 
@@ -13,19 +14,17 @@ class PopCard(ctk.CTkFrame):
         super().__init__(
             master,
             width=220,
-            height=340,
+            height=360,
             fg_color=CARD,
             corner_radius=15
         )
 
         self.pop_id = pop_id
-
         self.pack_propagate(False)
 
-        # Favoritenstatus laden
+        # Favoritenstatus
         self.favorit = bool(is_favorit(pop_id))
 
-        # Stern
         self.stern = ctk.CTkButton(
             self,
             text="⭐" if self.favorit else "☆",
@@ -37,13 +36,24 @@ class PopCard(ctk.CTkFrame):
         )
         self.stern.pack(anchor="ne", padx=10, pady=10)
 
-        # Symbol
-        bild = ctk.CTkLabel(
+        # Bildbereich
+        self.bild_frame = ctk.CTkFrame(
             self,
-            text="📦",
-            font=("Arial", 70)
+            width=140,
+            height=140,
+            corner_radius=10
         )
-        bild.pack(pady=(0, 10))
+
+        self.bild_frame.pack(pady=(0, 10))
+        self.bild_frame.pack_propagate(False)
+
+        bild_label = ctk.CTkLabel(
+            self.bild_frame,
+            text="🖼️\nKein Bild",
+            font=("Arial", 16)
+        )
+
+        bild_label.pack(expand=True)
 
         # Name
         titel = ctk.CTkLabel(
@@ -67,17 +77,17 @@ class PopCard(ctk.CTkFrame):
             text=sticker if sticker else "Standard",
             text_color=YELLOW
         )
+
         sticker_label.pack(pady=(5, 15))
 
-        # Bearbeiten
         bearbeiten = ctk.CTkButton(
             self,
             text="✏️ Bearbeiten",
             command=self.bearbeiten
         )
+
         bearbeiten.pack(fill="x", padx=15, pady=(0, 8))
 
-        # Löschen
         loeschen = ctk.CTkButton(
             self,
             text="🗑️ Löschen",
@@ -85,6 +95,7 @@ class PopCard(ctk.CTkFrame):
             hover_color="#8b1a1a",
             command=self.loeschen
         )
+
         loeschen.pack(fill="x", padx=15)
 
     def favorit_umschalten(self):
@@ -103,14 +114,11 @@ class PopCard(ctk.CTkFrame):
 
     def loeschen(self):
 
-        antwort = messagebox.askyesno(
+        if not messagebox.askyesno(
             "Pop löschen",
             "Möchtest du diesen Funko Pop wirklich löschen?"
-        )
-
-        if not antwort:
+        ):
             return
 
         delete_pop(self.pop_id)
-
         self.destroy()

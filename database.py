@@ -8,6 +8,7 @@ def connect():
 
 
 def create_database():
+
     conn = connect()
     cursor = conn.cursor()
 
@@ -24,7 +25,8 @@ def create_database():
             kaufpreis REAL,
             kaufdatum TEXT,
             standort TEXT,
-            notizen TEXT
+            notizen TEXT,
+            bild TEXT
         )
     """)
 
@@ -33,24 +35,41 @@ def create_database():
 
 
 def add_pop(funko_nummer, name, serie):
+
     conn = connect()
     cursor = conn.cursor()
 
     cursor.execute("""
-        INSERT INTO pops (funko_nummer, name, serie)
+        INSERT INTO pops (
+            funko_nummer,
+            name,
+            serie
+        )
         VALUES (?, ?, ?)
-    """, (funko_nummer, name, serie))
+    """, (
+        funko_nummer,
+        name,
+        serie
+    ))
 
     conn.commit()
     conn.close()
-    
+
+
 def get_all_pops():
 
     conn = connect()
     cursor = conn.cursor()
 
     cursor.execute("""
-        SELECT id, funko_nummer, name, sticker
+        SELECT
+            id,
+            funko_nummer,
+            name,
+            serie,
+            sticker,
+            favorit,
+            bild
         FROM pops
         ORDER BY id DESC
     """)
@@ -60,6 +79,56 @@ def get_all_pops():
     conn.close()
 
     return daten
+
+
+def get_pop_by_id(pop_id):
+
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT
+            id,
+            funko_nummer,
+            name,
+            serie,
+            sticker,
+            favorit,
+            bild
+        FROM pops
+        WHERE id = ?
+    """, (pop_id,))
+
+    daten = cursor.fetchone()
+
+    conn.close()
+
+    return daten
+
+
+def update_pop(pop_id, funko_nummer, name, serie):
+
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE pops
+        SET
+            funko_nummer = ?,
+            name = ?,
+            serie = ?
+        WHERE id = ?
+    """, (
+        funko_nummer,
+        name,
+        serie,
+        pop_id
+    ))
+
+    conn.commit()
+    conn.close()
+
+
 def delete_pop(pop_id):
 
     conn = connect()
@@ -74,44 +143,6 @@ def delete_pop(pop_id):
     conn.close()
 
 
-def get_pop_by_id(pop_id):
-
-    conn = connect()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        SELECT id, funko_nummer, name, serie, sticker
-        FROM pops
-        WHERE id = ?
-    """, (pop_id,))
-
-    pop = cursor.fetchone()
-
-    conn.close()
-
-    return pop
-
-
-def update_pop(pop_id, funko_nummer, name, serie):
-
-    conn = connect()
-    cursor = conn.cursor()
-
-    cursor.execute("""
-        UPDATE pops
-        SET funko_nummer = ?,
-            name = ?,
-            serie = ?
-        WHERE id = ?
-    """, (
-        funko_nummer,
-        name,
-        serie,
-        pop_id
-    ))
-
-    conn.commit()
-    conn.close()
 def set_favorit(pop_id, favorit):
 
     conn = connect()
@@ -121,7 +152,10 @@ def set_favorit(pop_id, favorit):
         UPDATE pops
         SET favorit = ?
         WHERE id = ?
-    """, (favorit, pop_id))
+    """, (
+        favorit,
+        pop_id
+    ))
 
     conn.commit()
     conn.close()
@@ -143,7 +177,41 @@ def is_favorit(pop_id):
     conn.close()
 
     if daten:
-        return daten[0]
+        return bool(daten[0])
 
-    return 0
-   
+    return False
+
+
+def set_bild(pop_id, dateiname):
+
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE pops
+        SET bild = ?
+        WHERE id = ?
+    """, (
+        dateiname,
+        pop_id
+    ))
+
+    conn.commit()
+    conn.close()
+
+
+def update_database():
+
+    conn = connect()
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute("""
+            ALTER TABLE pops
+            ADD COLUMN bild TEXT
+        """)
+    except sqlite3.OperationalError:
+        pass
+
+    conn.commit()
+    conn.close()

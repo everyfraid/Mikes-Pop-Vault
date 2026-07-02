@@ -1,14 +1,14 @@
 import customtkinter as ctk
 
 from theme import *
-from database import create_database
+from database import create_database, update_database
 from widgets.sidebar import Sidebar
 from pages.dashboard import Dashboard
 from pages.sammlung import Sammlung
 
 # Datenbank erstellen
 create_database()
-
+update_database()
 # Fenster erstellen
 ctk.set_appearance_mode("dark")
 
