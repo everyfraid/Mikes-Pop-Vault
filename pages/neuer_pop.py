@@ -1,4 +1,5 @@
 import customtkinter as ctk
+from tkinter import messagebox
 
 from database import add_pop
 
@@ -11,6 +12,7 @@ class NeuerPopFenster(ctk.CTkToplevel):
 
         self.title("Neuen Funko Pop hinzufügen")
         self.geometry("450x420")
+        self.resizable(False, False)
 
         self.grab_set()
 
@@ -48,13 +50,22 @@ class NeuerPopFenster(ctk.CTkToplevel):
 
     def speichern(self):
 
-        if self.name.get() == "":
+        if self.name.get().strip() == "":
+            messagebox.showwarning(
+                "Fehler",
+                "Bitte gib mindestens einen Namen ein."
+            )
             return
 
         add_pop(
-            self.nummer.get(),
-            self.name.get(),
-            self.serie.get()
+            self.nummer.get().strip(),
+            self.name.get().strip(),
+            self.serie.get().strip()
+        )
+
+        messagebox.showinfo(
+            "Gespeichert",
+            f"{self.name.get()} wurde gespeichert."
         )
 
         self.destroy()
